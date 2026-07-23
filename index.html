@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="BrewBuddy — The pour-over timer that makes café coffee at home. Guided bloom stages, grind feedback, and brew logging. Join the waitlist." />
+  <title>BrewBuddy — Café Coffee, At Home</title>
+
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+
+  <!-- Three.js (pinned) — earns its load as the hero 3D pour-over brewer -->
+  <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
+
+  <!-- Stylesheet -->
+  <link rel="stylesheet" href="assets/css/styles.css" />
+</head>
+<body>
+
+  <!-- ============================================================
+       NAV START
+  ============================================================ -->
+  <header class="site-header" id="top">
+    <nav class="nav-inner" aria-label="Primary navigation">
+      <a href="#top" class="nav-brand" aria-label="BrewBuddy home">
+        <span class="nav-brand__icon" aria-hidden="true">☕</span>
+        <span class="nav-brand__text">BrewBuddy</span>
+      </a>
+      <button class="nav-toggle" aria-label="Toggle navigation" aria-expanded="false" aria-controls="nav-links">
+        <span></span><span></span><span></span>
+      </button>
+      <ul class="nav-links" id="nav-links" role="list">
+        <li><a href="#features">Features</a></li>
+        <li><a href="#gallery">Gallery</a></li>
+        <li><a href="#waitlist">Waitlist</a></li>
+      </ul>
+      <a href="#waitlist" class="btn btn--nav">Join the waitlist</a>
+    </nav>
+  </header>
+  <!-- NAV END -->
+
+  <main>
+
+    <!-- ============================================================
+         HERO SECTION START
+    ============================================================ -->
+    <section class="hero" id="hero" aria-label="Hero">
+      <div class="hero__glow" aria-hidden="true"></div>
+
+      <div class="hero__content">
+        <p class="hero__eyebrow">Pour-over, perfected</p>
+        <h1 class="hero__headline">Your morning ritual,<br />finally<em> dialled in.</em></h1>
+        <p class="hero__sub">BrewBuddy guides you through every bloom, every pour, every second — so each cup tastes like it came from your favourite café. Not luck. Science.</p>
+        <a href="#waitlist" class="btn btn--primary">Join the waitlist</a>
+      </div>
+
+      <!-- Three.js canvas lives here -->
+      <div class="hero__canvas-wrap" aria-hidden="true">
+        <canvas id="brew-canvas"></canvas>
+        <p class="hero__canvas-label">Interactive 3D model — drag to rotate</p>
+      </div>
+    </section>
+    <!-- HERO SECTION END -->
+
+    <!-- ============================================================
+         FEATURES SECTION START
+    ============================================================ -->
+    <section class="features" id="features" aria-labelledby="features-title">
+      <div class="section-inner">
+        <header class="section-header">
+          <h2 class="section-title" id="features-title">Built for obsessive brewers</h2>
+          <p class="section-sub">Three tools. One perfect cup.</p>
+        </header>
+
+        <div class="features-grid">
+
+          <!-- Card 1 -->
+          <article class="feature-card reveal" aria-label="Guided bloom and pour stages">
+            <div class="feature-card__icon" aria-hidden="true">
+              <svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                <circle cx="24" cy="24" r="20" stroke="currentColor" stroke-width="2"/>
+                <path d="M24 14v10l6 4" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </div>
+            <h3 class="feature-card__title">Guided Bloom &amp; Pour Stages</h3>
+            <p class="feature-card__body">BrewBuddy counts down your bloom, signals each pour interval, and keeps your water weight on target — so you stop guessing and start tasting the difference.</p>
+          </article>
+
+          <!-- Card 2 -->
+          <article class="feature-card reveal" aria-label="Dial in your grind with taste feedback">
+            <div class="feature-card__icon" aria-hidden="true">
+              <svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                <path d="M10 38l8-14 8 8 6-10 6 16" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+                <circle cx="38" cy="12" r="4" stroke="currentColor" stroke-width="2"/>
+              </svg>
+            </div>
+            <h3 class="feature-card__title">Dial In Your Grind</h3>
+            <p class="feature-card__body">Rate your cup as sour, bitter, or just right. BrewBuddy translates your palate into a concrete grind-size suggestion for next time — no extraction charts required.</p>
+          </article>
+
+          <!-- Card 3 -->
+          <article class="feature-card reveal" aria-label="Log and replay your best brews">
+            <div class="feature-card__icon" aria-hidden="true">
+              <svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                <rect x="8" y="8" width="32" height="32" rx="4" stroke="currentColor" stroke-width="2"/>
+                <path d="M16 24h16M16 30h10" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>
+                <path d="M16 18h8" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/>
+              </svg>
+            </div>
+            <h3 class="feature-card__title">Log &amp; Replay Your Best Brews</h3>
+            <p class="feature-card__body">Every session is saved with grind size, dose, water temp, and your notes. Found your unicorn cup? Replay it one tap later, any morning you want.</p>
+          </article>
+
+        </div>
+      </div>
+    </section>
+    <!-- FEATURES SECTION END -->
+
+    <!-- ============================================================
+         GALLERY SECTION START
+         Swap assets/img/photoN.jpg comments for real uploads once deployed
+    ============================================================ -->
+    <section class="gallery" id="gallery" aria-labelledby="gallery-title">
+      <div class="gallery__intro section-inner reveal">
+        <h2 class="section-title" id="gallery-title">The ritual is the reward</h2>
+        <p class="section-sub">From first bloom to final sip — this is what BrewBuddy is made for.</p>
+      </div>
+
+      <div class="gallery__grid">
+        <!-- Photo 1: latte on beans — replace src with assets/img/latte-on-beans.jpg if hosting locally -->
+        <figure class="gallery__item gallery__item--wide reveal">
+          <img
+            src="https://images.unsplash.com/photo-1512568400610-62da28bc8a13?w=1600&q=80"
+            alt="A perfectly formed latte art cup resting on a bed of freshly roasted coffee beans"
+            loading="lazy"
+            width="1600"
+            height="1067"
+          />
+          <!-- swap: assets/img/latte-on-beans.jpg -->
+        </figure>
+
+        <!-- Photo 2: coffee beans close-up -->
+        <figure class="gallery__item reveal">
+          <img
+            src="https://images.unsplash.com/photo-1447933601403-0c6688de566e?w=1600&q=80"
+            alt="Close-up of roasted coffee beans showing rich colour and texture"
+            loading="lazy"
+            width="1600"
+            height="1067"
+          />
+          <!-- swap: assets/img/coffee-beans.jpg -->
+        </figure>
+
+        <!-- Photo 3: coffee cheers -->
+        <figure class="gallery__item reveal">
+          <img
+            src="https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?w=1600&q=80"
+            alt="Two people sharing a coffee moment, cups raised in a toast at a café counter"
+            loading="lazy"
+            width="1600"
+            height="1067"
+          />
+          <!-- swap: assets/img/coffee-cheers.jpg -->
+        </figure>
+      </div>
+    </section>
+    <!-- GALLERY SECTION END -->
+
+    <!-- ============================================================
+         SOCIAL PROOF / TESTIMONIALS SECTION START
+    ============================================================ -->
+    <section class="testimonials" id="testimonials" aria-labelledby="testimonials-title">
+      <div class="section-inner">
+        <h2 class="sr-only" id="testimonials-title">What early testers say</h2>
+        <div class="testimonials-band">
+
+          <blockquote class="testimonial reveal">
+            <p>"I've been hand-brewing for three years and BrewBuddy fixed my extraction in a single session. My wife now refuses to let me travel without it."</p>
+            <footer>
+              <cite>— Marcus T., Sydney</cite>
+            </footer>
+          </blockquote>
+
+          <blockquote class="testimonial reveal">
+            <p>"The grind feedback is genuinely magic. I went from 'kind of sour' to 'oh wow' in two cups. Nothing else teaches you this fast."</p>
+            <footer>
+              <cite>— Priya K., London</cite>
+            </footer>
+          </blockquote>
+
+          <blockquote class="testimonial reveal">
+            <p>"Replaying a saved brew is the feature I didn't know I needed. Saturday mornings used to be a lottery. Now they're a ritual."</p>
+            <footer>
+              <cite>— Jordan R., Portland</cite>
+            </footer>
+          </blockquote>
+
+        </div>
+      </div>
+    </section>
+    <!-- SOCIAL PROOF / TESTIMONIALS SECTION END -->
+
+    <!-- ============================================================
+         WAITLIST SECTION START
+    ============================================================ -->
+    <section class="waitlist" id="waitlist" aria-labelledby="waitlist-title">
+      <div class="waitlist__glow" aria-hidden="true"></div>
+      <div class="section-inner waitlist__inner reveal">
+        <h2 class="section-title" id="waitlist-title">Be first to brew better.</h2>
+        <p class="section-sub">BrewBuddy is in development. Drop your email and we'll let you know the moment early access opens — plus a free recipe pack to hold you over.</p>
+
+        <form class="waitlist__form" id="waitlist-form" novalidate aria-label="Waitlist sign-up form">
+          <div class="waitlist__field">
+            <label for="waitlist-email" class="sr-only">Email address</label>
+            <input
+              type="email"
+              id="waitlist-email"
+              name="email"
+              placeholder="your@email.com"
+              autocomplete="email"
+              required
+              aria-required="true"
+            />
+            <button type="submit" class="btn btn--primary">Join the waitlist</button>
+          </div>
+          <p class="waitlist__note">No spam. Unsubscribe anytime. We brew in public.</p>
+          <p class="waitlist__success" id="waitlist-success" aria-live="polite" hidden>
+            ✓ You're on the list! We'll be in touch soon.
+          </p>
+        </form>
+      </div>
+    </section>
+    <!-- WAITLIST SECTION END -->
+
+  </main>
+
+  <!-- ============================================================
+       FOOTER START
+  ============================================================ -->
+  <footer class="site-footer" role="contentinfo">
+    <div class="footer-inner">
+      <div class="footer-brand">
+        <span class="nav-brand__icon" aria-hidden="true">☕</span>
+        <span class="nav-brand__text">BrewBuddy</span>
+      </div>
+      <nav class="footer-nav" aria-label="Footer navigation">
+        <a href="#features">Features</a>
+        <a href="#gallery">Gallery</a>
+        <a href="#waitlist">Waitlist</a>
+      </nav>
+      <p class="footer-copy">&copy; 2025 BrewBuddy. All rights reserved.</p>
+      <p class="yvow-credit">Built with help from <a href="https://yourveryownweb.site" rel="noopener">YourVeryOwnWeb.site</a></p>
+    </div>
+  </footer>
+  <!-- FOOTER END -->
+
+  <script src="assets/js/scripts.js"></script>
+</body>
+</html>
