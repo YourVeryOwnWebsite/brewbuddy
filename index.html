@@ -11,9 +11,6 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
 
-  <!-- Three.js (pinned) — earns its load as the hero 3D pour-over brewer -->
-  <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
-
   <!-- Stylesheet -->
   <link rel="stylesheet" href="assets/css/styles.css" />
 </head>
@@ -36,7 +33,7 @@
         <li><a href="#gallery">Gallery</a></li>
         <li><a href="#waitlist">Waitlist</a></li>
       </ul>
-      <a href="#waitlist" class="btn btn--nav">Join the waitlist</a>
+      <a href="#waitlist" class="btn btn--nav btn--nav-compact">Join waitlist</a>
     </nav>
   </header>
   <!-- NAV END -->
@@ -52,15 +49,86 @@
       <div class="hero__content">
         <p class="hero__eyebrow">Pour-over, perfected</p>
         <h1 class="hero__headline">Your morning ritual,<br />finally<em> dialled in.</em></h1>
-        <p class="hero__sub">BrewBuddy guides you through every bloom, every pour, every second — so each cup tastes like it came from your favourite café. Not luck. Science.</p>
+        <p class="hero__sub">BrewBuddy guides you through every bloom, every pour, every second — so each cup tastes like it came from your favourite café. Not luck. Science. Try the live timer on the right.</p>
         <a href="#waitlist" class="btn btn--primary">Join the waitlist</a>
       </div>
 
-      <!-- Three.js canvas lives here -->
-      <div class="hero__canvas-wrap" aria-hidden="true">
-        <canvas id="brew-canvas"></canvas>
-        <p class="hero__canvas-label">Interactive 3D model — drag to rotate</p>
+      <!-- ============================================================
+           BREW TIMER WIDGET START
+           A functional pour-over timer: SVG illustration of a V60
+           dripper + carafe that fills with coffee as the brew runs,
+           plus a real countdown, staged progress bar and controls.
+      ============================================================ -->
+      <div class="brew-timer" aria-label="Interactive pour-over brew timer demo">
+
+        <div class="brew-timer__illustration">
+          <svg viewBox="0 0 220 280" role="img" aria-hidden="true" focusable="false">
+            <defs>
+              <clipPath id="carafeClip">
+                <path d="M100,120 L120,120 L146,140 C162,155 162,205 148,228 C138,246 82,246 72,228 C58,205 58,155 74,140 Z" />
+              </clipPath>
+            </defs>
+
+            <!-- soft base glow -->
+            <ellipse class="brew-illustration__glow" cx="110" cy="254" rx="62" ry="10"></ellipse>
+
+            <!-- carafe glass body -->
+            <path class="brew-illustration__glass" d="M100,120 L120,120 L146,140 C162,155 162,205 148,228 C138,246 82,246 72,228 C58,205 58,155 74,140 Z"></path>
+
+            <!-- coffee liquid, clipped to carafe interior, height driven by JS -->
+            <rect id="brew-liquid" class="brew-illustration__liquid" x="54" y="244" width="112" height="0" clip-path="url(#carafeClip)"></rect>
+
+            <!-- glass shine highlight -->
+            <path class="brew-illustration__shine" d="M80,150 C76,175 76,205 84,228" fill="none"></path>
+
+            <!-- carafe handle -->
+            <path class="brew-illustration__handle" d="M149,150 C176,150 176,216 149,216" fill="none"></path>
+
+            <!-- ribbed ceramic dripper cone -->
+            <path class="brew-illustration__cone" d="M40,42 L180,42 L120,118 L100,118 Z"></path>
+            <ellipse class="brew-illustration__rim" cx="110" cy="42" rx="70" ry="7"></ellipse>
+
+            <!-- paper filter -->
+            <path class="brew-illustration__filter" d="M55,50 L165,50 L112,108 L108,108 Z"></path>
+
+            <!-- coffee grounds -->
+            <ellipse class="brew-illustration__grounds" cx="110" cy="60" rx="32" ry="7"></ellipse>
+
+            <!-- drip stream, shown/animated while a stage is running -->
+            <line id="brew-drip" class="brew-illustration__drip" x1="110" y1="118" x2="110" y2="150"></line>
+          </svg>
+        </div>
+
+        <div class="brew-timer__panel">
+          <p class="brew-timer__stage" id="timer-stage" aria-live="polite">Bloom</p>
+          <p class="brew-timer__time" id="timer-time" aria-live="polite">0:45</p>
+
+          <div class="brew-timer__progress">
+            <div class="brew-timer__progress-track" id="timer-track">
+              <div class="brew-timer__progress-fill" id="timer-fill"></div>
+              <span class="brew-timer__marker" style="left:17.6%"></span>
+              <span class="brew-timer__marker" style="left:47.1%"></span>
+              <span class="brew-timer__marker" style="left:82.4%"></span>
+              <span class="brew-timer__marker" style="left:100%"></span>
+            </div>
+            <div class="brew-timer__stage-labels">
+              <span>Bloom<small>0:45</small></span>
+              <span>1st Pour<small>1:15</small></span>
+              <span>2nd Pour<small>1:30</small></span>
+              <span>Drawdown<small>0:45</small></span>
+            </div>
+          </div>
+
+          <p class="brew-timer__target">Target water: <strong id="timer-target">40g</strong></p>
+
+          <div class="brew-timer__controls">
+            <button type="button" class="btn btn--primary btn--sm" id="timer-start">Start</button>
+            <button type="button" class="btn btn--nav btn--sm" id="timer-pause" disabled>Pause</button>
+            <button type="button" class="btn btn--nav btn--sm" id="timer-reset">Reset</button>
+          </div>
+        </div>
       </div>
+      <!-- BREW TIMER WIDGET END -->
     </section>
     <!-- HERO SECTION END -->
 
@@ -129,7 +197,7 @@
       </div>
 
       <div class="gallery__grid">
-        <!-- Photo 1: latte on beans — replace src with assets/img/latte-on-beans.jpg if hosting locally -->
+        <!-- Photo 1: latte on beans -->
         <figure class="gallery__item gallery__item--wide reveal">
           <img
             src="https://images.unsplash.com/photo-1512568400610-62da28bc8a13?w=1600&q=80"
@@ -167,40 +235,6 @@
       </div>
     </section>
     <!-- GALLERY SECTION END -->
-
-    <!-- ============================================================
-         SOCIAL PROOF / TESTIMONIALS SECTION START
-    ============================================================ -->
-    <section class="testimonials" id="testimonials" aria-labelledby="testimonials-title">
-      <div class="section-inner">
-        <h2 class="sr-only" id="testimonials-title">What early testers say</h2>
-        <div class="testimonials-band">
-
-          <blockquote class="testimonial reveal">
-            <p>"I've been hand-brewing for three years and BrewBuddy fixed my extraction in a single session. My wife now refuses to let me travel without it."</p>
-            <footer>
-              <cite>— Marcus T., Sydney</cite>
-            </footer>
-          </blockquote>
-
-          <blockquote class="testimonial reveal">
-            <p>"The grind feedback is genuinely magic. I went from 'kind of sour' to 'oh wow' in two cups. Nothing else teaches you this fast."</p>
-            <footer>
-              <cite>— Priya K., London</cite>
-            </footer>
-          </blockquote>
-
-          <blockquote class="testimonial reveal">
-            <p>"Replaying a saved brew is the feature I didn't know I needed. Saturday mornings used to be a lottery. Now they're a ritual."</p>
-            <footer>
-              <cite>— Jordan R., Portland</cite>
-            </footer>
-          </blockquote>
-
-        </div>
-      </div>
-    </section>
-    <!-- SOCIAL PROOF / TESTIMONIALS SECTION END -->
 
     <!-- ============================================================
          WAITLIST SECTION START

@@ -1,10 +1,10 @@
 /**
  * BrewBuddy — scripts.js
- * Vanilla JS only. No libraries except Three.js loaded in <head>.
+ * Vanilla JS only. No external libraries.
  * Responsibilities:
  *   1. Mobile nav toggle
  *   2. IntersectionObserver reveal animations
- *   3. Three.js 3D pour-over brewer (hero canvas)
+ *   3. Brew timer widget (functional pour-over countdown)
  *   4. Waitlist form handling
  */
 
@@ -59,304 +59,149 @@
 })();
 
 /* ============================================================
-   3. THREE.JS — 3D POUR-OVER BREWER
-   Guard with typeof THREE so the page degrades if CDN fails.
+   3. BREW TIMER WIDGET
+   A real four-stage pour-over countdown: Bloom, First Pour,
+   Second Pour, Drawdown. Drives the SVG coffee fill level and
+   drip stream, the progress bar with stage markers, the big
+   countdown readout, and the target water weight.
 ============================================================ */
-(function initBrewCanvas() {
-  if (typeof THREE === 'undefined') return;
+(function initBrewTimer() {
+  const stageEl    = document.getElementById('timer-stage');
+  const timeEl     = document.getElementById('timer-time');
+  const targetEl   = document.getElementById('timer-target');
+  const fillEl     = document.getElementById('timer-fill');
+  const trackEl    = document.getElementById('timer-track');
+  const liquidEl   = document.getElementById('brew-liquid');
+  const dripEl     = document.getElementById('brew-drip');
+  const startBtn   = document.getElementById('timer-start');
+  const pauseBtn   = document.getElementById('timer-pause');
+  const resetBtn   = document.getElementById('timer-reset');
 
-  const canvas = document.getElementById('brew-canvas');
-  if (!canvas) return;
-
-  const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-  /* --- Renderer --- */
-  const renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: true, alpha: true });
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-  renderer.shadowMap.enabled = true;
-  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-
-  /* --- Scene & camera --- */
-  const scene  = new THREE.Scene();
-  const camera = new THREE.PerspectiveCamera(38, 1, 0.1, 100);
-  camera.position.set(0, 1.2, 6);
-  camera.lookAt(0, 0.2, 0);
-
-  /* --- Resize helper --- */
-  function syncSize() {
-    const w = canvas.parentElement.clientWidth;
-    const h = canvas.parentElement.clientHeight;
-    renderer.setSize(w, h, false);
-    camera.aspect = w / h;
-    camera.updateProjectionMatrix();
-  }
-  syncSize();
-  window.addEventListener('resize', syncSize);
-
-  /* ---- Materials ---- */
-  const ceramicMat = new THREE.MeshStandardMaterial({
-    color: 0xfafaf8,
-    roughness: 0.35,
-    metalness: 0.05
-  });
-
-  const darkMat = new THREE.MeshStandardMaterial({
-    color: 0x1e1e1e,
-    roughness: 0.6,
-    metalness: 0.1
-  });
-
-  const glassMat = new THREE.MeshPhysicalMaterial({
-    color: 0xaaddff,
-    roughness: 0.05,
-    metalness: 0,
-    transmission: 0.88,
-    transparent: true,
-    opacity: 0.45,
-    thickness: 0.5
-  });
-
-  const coffeeMat = new THREE.MeshStandardMaterial({
-    color: 0x3d1c02,
-    roughness: 0.9,
-    metalness: 0
-  });
-
-  const accentMat = new THREE.MeshStandardMaterial({
-    color: 0x6366f1,
-    roughness: 0.3,
-    metalness: 0.4,
-    emissive: 0x6366f1,
-    emissiveIntensity: 0.25
-  });
-
-  /* ---- Group that will rotate ---- */
-  const brewGroup = new THREE.Group();
-  scene.add(brewGroup);
-
-  /* ==========================================
-     BUILD THE POUR-OVER DRIPPER (V60-style)
-  ========================================== */
-
-  /* --- Conical dripper body (lathe geometry) --- */
-  const dripperPoints = [];
-  // From top rim down to cone tip (scaled around y=0 as midpoint)
-  for (let i = 0; i <= 18; i++) {
-    const t = i / 18;
-    // Outer rim radius tapers from 0.78 at top to 0.08 at bottom
-    const r = 0.78 * (1 - t) + 0.08 * t;
-    const y = 0.9 - t * 1.35;
-    dripperPoints.push(new THREE.Vector2(r, y));
-  }
-  const dripperGeo = new THREE.LatheGeometry(dripperPoints, 48);
-  const dripper    = new THREE.Mesh(dripperGeo, ceramicMat);
-  dripper.castShadow = true;
-  brewGroup.add(dripper);
-
-  /* --- Rim ring --- */
-  const rimGeo  = new THREE.TorusGeometry(0.78, 0.035, 12, 48);
-  const rim      = new THREE.Mesh(rimGeo, ceramicMat);
-  rim.position.y = 0.9;
-  rim.castShadow = true;
-  brewGroup.add(rim);
-
-  /* --- Ribs on the inside (raised ridges — small boxes rotated) --- */
-  for (let i = 0; i < 20; i++) {
-    const angle = (i / 20) * Math.PI * 2;
-    const ribGeo = new THREE.BoxGeometry(0.03, 0.85, 0.035);
-    const rib    = new THREE.Mesh(ribGeo, ceramicMat);
-    rib.position.set(Math.cos(angle) * 0.55, 0.1, Math.sin(angle) * 0.55);
-    rib.rotation.y = -angle;
-    brewGroup.add(rib);
+  if (!stageEl || !timeEl || !targetEl || !fillEl || !liquidEl || !dripEl || !startBtn || !pauseBtn || !resetBtn) {
+    return;
   }
 
-  /* --- Paper filter cone (slightly inside dripper) --- */
-  const filterPoints = [];
-  for (let i = 0; i <= 14; i++) {
-    const t = i / 14;
-    const r = 0.7 * (1 - t) + 0.04 * t;
-    const y = 0.84 - t * 1.2;
-    filterPoints.push(new THREE.Vector2(r, y));
+  const stages = [
+    { name: 'Bloom',       duration: 45, target: 40 },
+    { name: 'First Pour',  duration: 75, target: 150 },
+    { name: 'Second Pour', duration: 90, target: 250 },
+    { name: 'Drawdown',    duration: 45, target: 300 }
+  ];
+
+  const TOTAL = stages.reduce(function (sum, s) { return sum + s.duration; }, 0);
+
+  // SVG liquid fill geometry (matches the carafe path in the markup)
+  const FILL_BOTTOM_Y = 244;
+  const MAX_FILL_HEIGHT = 96; // rises from y=244 up to y=148
+
+  const markers = trackEl ? Array.from(trackEl.querySelectorAll('.brew-timer__marker')) : [];
+
+  let elapsed = 0;          // seconds elapsed across the whole brew
+  let isRunning = false;
+  let rafId = null;
+  let lastTimestamp = null;
+
+  function formatTime(sec) {
+    const clamped = Math.max(0, Math.ceil(sec));
+    const m = Math.floor(clamped / 60);
+    const s = clamped % 60;
+    return m + ':' + String(s).padStart(2, '0');
   }
-  const filterGeo = new THREE.LatheGeometry(filterPoints, 40);
-  const filter    = new THREE.Mesh(filterGeo, new THREE.MeshStandardMaterial({
-    color: 0xf0e8d0,
-    roughness: 0.95,
-    metalness: 0,
-    side: THREE.FrontSide
-  }));
-  brewGroup.add(filter);
 
-  /* --- Coffee bed inside filter (disc) --- */
-  const coffeeGeo = new THREE.CylinderGeometry(0.55, 0.08, 0.08, 40);
-  const coffee    = new THREE.Mesh(coffeeGeo, coffeeMat);
-  coffee.position.y = 0.5;
-  brewGroup.add(coffee);
-
-  /* --- Handle (torus arc) --- */
-  const handleGeo = new THREE.TorusGeometry(0.42, 0.055, 14, 40, Math.PI * 1.05);
-  const handle    = new THREE.Mesh(handleGeo, ceramicMat);
-  handle.rotation.z = Math.PI * 0.5;
-  handle.rotation.y = Math.PI * 0.5;
-  handle.position.set(0.88, -0.05, 0);
-  handle.castShadow = true;
-  brewGroup.add(handle);
-
-  /* ==========================================
-     SERVER / STAND BENEATH DRIPPER
-  ========================================== */
-
-  /* --- Neck connector --- */
-  const neckGeo = new THREE.CylinderGeometry(0.09, 0.12, 0.32, 20);
-  const neck    = new THREE.Mesh(neckGeo, darkMat);
-  neck.position.y = -0.61;
-  brewGroup.add(neck);
-
-  /* --- Collar ring (accent) --- */
-  const collarGeo  = new THREE.TorusGeometry(0.14, 0.045, 10, 30);
-  const collar     = new THREE.Mesh(collarGeo, accentMat);
-  collar.rotation.x = Math.PI / 2;
-  collar.position.y = -0.52;
-  brewGroup.add(collar);
-
-  /* --- Carafe / glass server body --- */
-  const carafePoints = [];
-  for (let i = 0; i <= 20; i++) {
-    const t = i / 20;
-    // Bell shape: wide mid, narrows at top for neck
-    let r;
-    if (t < 0.6) {
-      r = 0.62 + 0.12 * Math.sin(t * Math.PI / 0.6);
-    } else {
-      r = 0.62 * (1 - (t - 0.6) / 0.4) + 0.22 * ((t - 0.6) / 0.4);
-    }
-    const y = -0.77 - t * 1.5;
-    carafePoints.push(new THREE.Vector2(r, y));
-  }
-  const carafeGeo = new THREE.LatheGeometry(carafePoints, 48);
-  const carafe    = new THREE.Mesh(carafeGeo, glassMat);
-  carafe.castShadow = true;
-  brewGroup.add(carafe);
-
-  /* --- Base disk --- */
-  const baseGeo = new THREE.CylinderGeometry(0.64, 0.58, 0.065, 40);
-  const base    = new THREE.Mesh(baseGeo, darkMat);
-  base.position.y = -2.28;
-  base.castShadow = true;
-  brewGroup.add(base);
-
-  /* --- Coffee liquid inside carafe (tinted disc) --- */
-  const liquidGeo = new THREE.CylinderGeometry(0.58, 0.58, 0.22, 36);
-  const liquid    = new THREE.Mesh(liquidGeo, new THREE.MeshStandardMaterial({
-    color: 0x4a1e00,
-    roughness: 0.7,
-    metalness: 0,
-    transparent: true,
-    opacity: 0.85
-  }));
-  liquid.position.y = -2.1;
-  brewGroup.add(liquid);
-
-  /* --- Carafe handle --- */
-  const cHandleGeo = new THREE.TorusGeometry(0.38, 0.048, 12, 36, Math.PI * 1.1);
-  const cHandle    = new THREE.Mesh(cHandleGeo, darkMat);
-  cHandle.rotation.z = Math.PI * 0.5;
-  cHandle.rotation.y = -Math.PI * 0.5;
-  cHandle.position.set(-0.82, -1.5, 0);
-  brewGroup.add(cHandle);
-
-  /* --- Glowing accent ring on carafe --- */
-  const cRingGeo   = new THREE.TorusGeometry(0.66, 0.03, 10, 48);
-  const cRing      = new THREE.Mesh(cRingGeo, accentMat);
-  cRing.rotation.x = Math.PI / 2;
-  cRing.position.y = -0.78;
-  brewGroup.add(cRing);
-
-  /* Position entire brew group */
-  brewGroup.position.y = 0.6;
-
-  /* ---- Lights ---- */
-  const ambient = new THREE.AmbientLight(0xffffff, 0.55);
-  scene.add(ambient);
-
-  const keyLight = new THREE.DirectionalLight(0xffffff, 1.6);
-  keyLight.position.set(4, 6, 5);
-  keyLight.castShadow = true;
-  scene.add(keyLight);
-
-  const fillLight = new THREE.DirectionalLight(0x6366f1, 0.7);
-  fillLight.position.set(-4, 2, -3);
-  scene.add(fillLight);
-
-  const rimLight = new THREE.DirectionalLight(0x22d3ee, 0.5);
-  rimLight.position.set(0, -3, 6);
-  scene.add(rimLight);
-
-  const topLight = new THREE.PointLight(0xffffff, 0.6, 8);
-  topLight.position.set(0, 5, 2);
-  scene.add(topLight);
-
-  /* ---- Pointer / drag interaction ---- */
-  let isDragging  = false;
-  let prevX       = 0;
-  let dragVelX    = 0;
-  let targetRotY  = 0;
-  let currentRotY = 0;
-
-  canvas.addEventListener('pointerdown', function (e) {
-    isDragging = true;
-    prevX      = e.clientX;
-    dragVelX   = 0;
-    canvas.setPointerCapture(e.pointerId);
-  });
-
-  canvas.addEventListener('pointermove', function (e) {
-    if (!isDragging) return;
-    const dx = e.clientX - prevX;
-    dragVelX   = dx;
-    targetRotY += dx * 0.012;
-    prevX      = e.clientX;
-  });
-
-  canvas.addEventListener('pointerup', function () { isDragging = false; });
-  canvas.addEventListener('pointercancel', function () { isDragging = false; });
-
-  /* ---- Touch passthrough for drag ---- */
-  canvas.addEventListener('touchmove', function (e) { e.preventDefault(); }, { passive: false });
-
-  /* ---- Animation loop ---- */
-  const clock = new THREE.Clock();
-
-  function animate() {
-    requestAnimationFrame(animate);
-
-    const elapsed = clock.getElapsedTime();
-
-    if (!prefersReduced) {
-      if (!isDragging) {
-        // Slow auto-rotation + momentum decay
-        targetRotY   += 0.004;
-        dragVelX     *= 0.90;
+  function getStageInfo(time) {
+    let acc = 0;
+    for (let i = 0; i < stages.length; i++) {
+      const stageEnd = acc + stages[i].duration;
+      if (time < stageEnd || i === stages.length - 1) {
+        return { index: i, stage: stages[i], start: acc, end: stageEnd };
       }
-
-      // Lerp current rotation toward target
-      currentRotY += (targetRotY - currentRotY) * 0.07;
-      brewGroup.rotation.y = currentRotY;
-
-      // Gentle float
-      brewGroup.position.y = 0.6 + Math.sin(elapsed * 0.6) * 0.06;
-
-      // Subtle accent pulse
-      accentMat.emissiveIntensity = 0.18 + Math.sin(elapsed * 1.8) * 0.1;
-    } else {
-      // Static if user prefers reduced motion
-      brewGroup.rotation.y = Math.PI * 0.2;
+      acc = stageEnd;
     }
-
-    renderer.render(scene, camera);
+    return { index: 0, stage: stages[0], start: 0, end: stages[0].duration };
   }
 
-  animate();
+  function updateUI() {
+    const clamped = Math.min(elapsed, TOTAL);
+    const done = clamped >= TOTAL;
+    const info = getStageInfo(clamped);
+    const remainInStage = info.end - clamped;
+    const progressRatio = clamped / TOTAL;
+
+    stageEl.textContent = done ? 'Brew complete' : info.stage.name;
+    timeEl.textContent = done ? '0:00' : formatTime(remainInStage);
+    targetEl.textContent = info.stage.target + 'g';
+    fillEl.style.width = (progressRatio * 100) + '%';
+
+    // Stage markers: mark complete once elapsed passes their cumulative end
+    let acc = 0;
+    markers.forEach(function (marker, i) {
+      acc += stages[i].duration;
+      const isComplete = clamped >= acc - 0.001;
+      const isActive = !done && info.index === i;
+      marker.classList.toggle('is-complete', isComplete);
+      marker.classList.toggle('is-active', isActive);
+    });
+
+    // Coffee fill level in the carafe
+    const fillHeight = MAX_FILL_HEIGHT * progressRatio;
+    liquidEl.setAttribute('y', String(FILL_BOTTOM_Y - fillHeight));
+    liquidEl.setAttribute('height', String(fillHeight));
+
+    // Drip stream visible only while actively running
+    dripEl.classList.toggle('is-dripping', isRunning && !done);
+
+    // Buttons
+    startBtn.disabled = isRunning || done;
+    pauseBtn.disabled = !isRunning;
+    startBtn.textContent = (elapsed > 0 && !isRunning && !done) ? 'Resume' : 'Start';
+
+    if (done) {
+      resetBtn.focus({ preventScroll: true });
+    }
+  }
+
+  function loop(timestamp) {
+    if (!isRunning) return;
+    if (lastTimestamp === null) lastTimestamp = timestamp;
+    const delta = (timestamp - lastTimestamp) / 1000;
+    lastTimestamp = timestamp;
+
+    elapsed = Math.min(elapsed + delta, TOTAL);
+    updateUI();
+
+    if (elapsed >= TOTAL) {
+      isRunning = false;
+      updateUI();
+      return;
+    }
+
+    rafId = requestAnimationFrame(loop);
+  }
+
+  startBtn.addEventListener('click', function () {
+    if (elapsed >= TOTAL) return;
+    isRunning = true;
+    lastTimestamp = null;
+    rafId = requestAnimationFrame(loop);
+    updateUI();
+  });
+
+  pauseBtn.addEventListener('click', function () {
+    isRunning = false;
+    if (rafId) cancelAnimationFrame(rafId);
+    updateUI();
+  });
+
+  resetBtn.addEventListener('click', function () {
+    isRunning = false;
+    if (rafId) cancelAnimationFrame(rafId);
+    elapsed = 0;
+    lastTimestamp = null;
+    updateUI();
+  });
+
+  // Initial paint
+  updateUI();
 })();
 
 /* ============================================================
