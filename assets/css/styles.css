@@ -19,7 +19,7 @@
   --color-glass-hover: rgba(255, 255, 255, 0.08);
 
   /* Warm coffee accents, used in the brew illustration */
-  --color-coffee:       #8a5324;
+  --color-coffee:       #b5692c;
   --color-coffee-dark:  #4a2f1c;
   --color-coffee-light: #e7dac4;
   --color-coffee-paper: #f6eedc;
@@ -27,8 +27,8 @@
   /* Typography */
   --font-sans: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
 
-  /* Spacing */
-  --section-gap: clamp(4rem, 10vw, 8rem);
+  /* Spacing — trimmed ~1/3 from the original rhythm so sections sit closer together */
+  --section-gap: clamp(2.6rem, 6.6vw, 5.3rem);
   --card-radius: 1rem;
 
   /* Transitions */
@@ -117,7 +117,7 @@ em { font-style: italic; color: var(--color-cyan); }
 
 .section-header {
   text-align: center;
-  margin-bottom: clamp(2.5rem, 5vw, 4rem);
+  margin-bottom: clamp(2rem, 4vw, 3rem);
 }
 
 .section-title {
@@ -382,23 +382,43 @@ em { font-style: italic; color: var(--color-cyan); }
   margin-inline: auto;
 }
 
-/* Side-by-side on wide screens */
+/* Side-by-side on wide screens — kept compact so the CTA and the
+   full timer card (buttons included) stay within view on a
+   1280x800 laptop viewport with no scrolling required. */
 @media (min-width: 900px) {
   .hero {
     flex-direction: row;
     text-align: left;
     justify-content: center;
-    align-items: flex-start;
+    align-items: center;
     gap: clamp(3rem, 6vw, 6rem);
+    min-height: auto;
+    padding-block: clamp(1.5rem, 4vh, 2.5rem);
   }
 
   .hero__content {
     max-width: 520px;
-    padding-top: 1rem;
+    padding-top: 0;
+  }
+
+  .hero__headline {
+    font-size: clamp(2rem, 3.4vw, 3.2rem);
   }
 
   .hero__sub {
     margin-inline: 0;
+    margin-bottom: 1.5rem;
+  }
+}
+
+@media (min-width: 1024px) {
+  .brew-timer {
+    padding: 1.5rem;
+  }
+
+  .brew-timer__time {
+    font-size: clamp(2.1rem, 4vw, 2.6rem);
+    margin-bottom: 0.75rem;
   }
 }
 
@@ -434,27 +454,27 @@ em { font-style: italic; color: var(--color-cyan); }
   overflow: visible;
 }
 
-/* SVG illustration styling */
+/* SVG illustration styling — bright, legible glass against the dark card */
 .brew-illustration__glow {
   fill: rgba(99, 102, 241, 0.25);
   filter: blur(5px);
 }
 
 .brew-illustration__glass {
-  fill: rgba(226, 232, 240, 0.07);
-  stroke: rgba(226, 232, 240, 0.5);
-  stroke-width: 2;
+  fill: rgba(255, 255, 255, 0.07);
+  stroke: rgba(226, 232, 240, 0.85);
+  stroke-width: 2.5;
 }
 
 .brew-illustration__shine {
-  stroke: rgba(255, 255, 255, 0.35);
+  stroke: rgba(255, 255, 255, 0.55);
   stroke-width: 3;
   stroke-linecap: round;
 }
 
 .brew-illustration__liquid {
   fill: var(--color-coffee);
-  opacity: 0.92;
+  opacity: 0.94;
   transition: none;
 }
 
@@ -483,7 +503,8 @@ em { font-style: italic; color: var(--color-cyan); }
   fill: #3c2414;
 }
 
-.brew-illustration__drip {
+/* Drip stream (dashed falling line) + droplet, toggled via #brew-drip.is-dripping */
+#brew-drip .brew-illustration__drip-line {
   stroke: var(--color-coffee);
   stroke-width: 3;
   stroke-linecap: round;
@@ -492,14 +513,30 @@ em { font-style: italic; color: var(--color-cyan); }
   transition: opacity 0.25s var(--ease-out);
 }
 
-.brew-illustration__drip.is-dripping {
+#brew-drip.is-dripping .brew-illustration__drip-line {
   opacity: 1;
-  animation: brew-drip-flow 0.55s linear infinite;
+  animation: brew-drip-flow 0.5s linear infinite;
+}
+
+#brew-drip .brew-illustration__droplet {
+  fill: var(--color-coffee);
+  opacity: 0;
+}
+
+#brew-drip.is-dripping .brew-illustration__droplet {
+  animation: brew-droplet-fall 0.6s ease-in infinite;
 }
 
 @keyframes brew-drip-flow {
   from { stroke-dashoffset: 0; }
   to   { stroke-dashoffset: -16; }
+}
+
+@keyframes brew-droplet-fall {
+  0%   { transform: translateY(0); opacity: 0; }
+  15%  { opacity: 1; }
+  85%  { opacity: 1; }
+  100% { transform: translateY(16px); opacity: 0; }
 }
 
 /* Timer panel */
@@ -670,6 +707,11 @@ em { font-style: italic; color: var(--color-cyan); }
 
 /* ============================================================
    GALLERY SECTION
+   A single compact photo band. Mobile stacks three frames each
+   capped at 240px tall; tablet pairs a wide shot with two
+   narrower ones; desktop locks the whole band to ~420px with a
+   wide image plus two narrow crops, all object-fit cropped so
+   nothing stretches or dominates the page.
 ============================================================ */
 .gallery {
   padding-block: var(--section-gap);
@@ -677,12 +719,13 @@ em { font-style: italic; color: var(--color-cyan); }
 
 .gallery__intro {
   text-align: center;
-  margin-bottom: clamp(2rem, 5vw, 3.5rem);
+  margin-bottom: clamp(1.5rem, 4vw, 2.5rem);
 }
 
 .gallery__grid {
   display: grid;
   grid-template-columns: 1fr;
+  grid-auto-rows: 240px;
   gap: 0.75rem;
   width: min(100%, 1400px);
   margin-inline: auto;
@@ -692,7 +735,7 @@ em { font-style: italic; color: var(--color-cyan); }
 @media (min-width: 640px) {
   .gallery__grid {
     grid-template-columns: repeat(2, 1fr);
-    grid-template-rows: auto auto;
+    grid-auto-rows: 220px;
   }
 
   .gallery__item--wide {
@@ -703,7 +746,7 @@ em { font-style: italic; color: var(--color-cyan); }
 @media (min-width: 1024px) {
   .gallery__grid {
     grid-template-columns: 2fr 1fr 1fr;
-    grid-template-rows: auto;
+    grid-auto-rows: 420px;
   }
 
   .gallery__item--wide {
@@ -713,10 +756,12 @@ em { font-style: italic; color: var(--color-cyan); }
 
   .gallery__grid .gallery__item:nth-child(2) {
     grid-column: 2;
+    grid-row: 1;
   }
 
   .gallery__grid .gallery__item:nth-child(3) {
     grid-column: 3;
+    grid-row: 1;
   }
 }
 
@@ -725,13 +770,14 @@ em { font-style: italic; color: var(--color-cyan); }
   overflow: hidden;
   border-radius: var(--card-radius);
   border: 1px solid var(--color-border);
+  height: 100%;
 }
 
 .gallery__item img {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  min-height: 260px;
+  display: block;
   transition: transform 0.6s var(--ease-out);
 }
 
@@ -918,7 +964,8 @@ em { font-style: italic; color: var(--color-cyan); }
     transition: none;
   }
 
-  .brew-illustration__drip.is-dripping {
+  #brew-drip.is-dripping .brew-illustration__drip-line,
+  #brew-drip.is-dripping .brew-illustration__droplet {
     animation: none;
   }
 }

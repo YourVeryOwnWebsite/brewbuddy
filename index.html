@@ -48,54 +48,58 @@
 
       <div class="hero__content">
         <p class="hero__eyebrow">Pour-over, perfected</p>
-        <h1 class="hero__headline">Your morning ritual,<br />finally<em> dialled in.</em></h1>
-        <p class="hero__sub">BrewBuddy guides you through every bloom, every pour, every second — so each cup tastes like it came from your favourite café. Not luck. Science. Try the live timer on the right.</p>
+        <h1 class="hero__headline">Café-quality coffee, <em>dialled in.</em></h1>
+        <p class="hero__sub">BrewBuddy guides every bloom, every pour, every second — so each cup tastes like it came from your favourite café. Not luck. Science. Try the live timer for yourself.</p>
         <a href="#waitlist" class="btn btn--primary">Join the waitlist</a>
       </div>
 
       <!-- ============================================================
            BREW TIMER WIDGET START
            A functional pour-over timer: SVG illustration of a V60
-           dripper + carafe that fills with coffee as the brew runs,
-           plus a real countdown, staged progress bar and controls.
+           dripper + glass carafe that fills with coffee as the brew
+           runs, plus a real countdown, staged progress bar and controls.
       ============================================================ -->
       <div class="brew-timer" aria-label="Interactive pour-over brew timer demo">
 
         <div class="brew-timer__illustration">
-          <svg viewBox="0 0 220 280" role="img" aria-hidden="true" focusable="false">
+          <svg viewBox="0 0 240 230" role="img" aria-hidden="true" focusable="false">
             <defs>
               <clipPath id="carafeClip">
-                <path d="M100,120 L120,120 L146,140 C162,155 162,205 148,228 C138,246 82,246 72,228 C58,205 58,155 74,140 Z" />
+                <path d="M112,92 L128,92 L128,110 C160,118 168,165 150,195 C138,214 102,214 90,195 C72,165 80,118 112,110 Z" />
               </clipPath>
             </defs>
 
             <!-- soft base glow -->
-            <ellipse class="brew-illustration__glow" cx="110" cy="254" rx="62" ry="10"></ellipse>
+            <ellipse class="brew-illustration__glow" cx="120" cy="220" rx="72" ry="9"></ellipse>
 
             <!-- carafe glass body -->
-            <path class="brew-illustration__glass" d="M100,120 L120,120 L146,140 C162,155 162,205 148,228 C138,246 82,246 72,228 C58,205 58,155 74,140 Z"></path>
+            <path class="brew-illustration__glass" d="M112,92 L128,92 L128,110 C160,118 168,165 150,195 C138,214 102,214 90,195 C72,165 80,118 112,110 Z"></path>
 
             <!-- coffee liquid, clipped to carafe interior, height driven by JS -->
-            <rect id="brew-liquid" class="brew-illustration__liquid" x="54" y="244" width="112" height="0" clip-path="url(#carafeClip)"></rect>
+            <rect id="brew-liquid" class="brew-illustration__liquid" x="72" y="206" width="96" height="0" clip-path="url(#carafeClip)"></rect>
 
-            <!-- glass shine highlight -->
-            <path class="brew-illustration__shine" d="M80,150 C76,175 76,205 84,228" fill="none"></path>
+            <!-- glass shine highlights -->
+            <path class="brew-illustration__shine" d="M94,122 C88,148 88,178 98,198" fill="none"></path>
+            <path class="brew-illustration__shine" d="M142,128 C148,140 148,156 142,166" fill="none"></path>
 
             <!-- carafe handle -->
-            <path class="brew-illustration__handle" d="M149,150 C176,150 176,216 149,216" fill="none"></path>
+            <path class="brew-illustration__handle" d="M150,130 C178,130 178,185 150,185" fill="none"></path>
 
             <!-- ribbed ceramic dripper cone -->
-            <path class="brew-illustration__cone" d="M40,42 L180,42 L120,118 L100,118 Z"></path>
-            <ellipse class="brew-illustration__rim" cx="110" cy="42" rx="70" ry="7"></ellipse>
+            <path class="brew-illustration__cone" d="M40,14 L200,14 L136,92 L104,92 Z"></path>
+            <ellipse class="brew-illustration__rim" cx="120" cy="14" rx="80" ry="6"></ellipse>
 
             <!-- paper filter -->
-            <path class="brew-illustration__filter" d="M55,50 L165,50 L112,108 L108,108 Z"></path>
+            <path class="brew-illustration__filter" d="M55,20 L185,20 L128,84 L112,84 Z"></path>
 
             <!-- coffee grounds -->
-            <ellipse class="brew-illustration__grounds" cx="110" cy="60" rx="32" ry="7"></ellipse>
+            <ellipse class="brew-illustration__grounds" cx="120" cy="30" rx="36" ry="7"></ellipse>
 
-            <!-- drip stream, shown/animated while a stage is running -->
-            <line id="brew-drip" class="brew-illustration__drip" x1="110" y1="118" x2="110" y2="150"></line>
+            <!-- drip stream + droplet, animated while a stage is running -->
+            <g id="brew-drip">
+              <line class="brew-illustration__drip-line" x1="120" y1="92" x2="120" y2="112"></line>
+              <circle class="brew-illustration__droplet" cx="120" cy="96" r="4"></circle>
+            </g>
           </svg>
         </div>
 
@@ -188,6 +192,8 @@
 
     <!-- ============================================================
          GALLERY SECTION START
+         One compact band: a wide shot plus two narrower crops,
+         each cropped with object-fit to fill a fixed-height frame.
          Swap assets/img/photoN.jpg comments for real uploads once deployed
     ============================================================ -->
     <section class="gallery" id="gallery" aria-labelledby="gallery-title">

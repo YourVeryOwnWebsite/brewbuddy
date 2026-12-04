@@ -91,8 +91,8 @@
   const TOTAL = stages.reduce(function (sum, s) { return sum + s.duration; }, 0);
 
   // SVG liquid fill geometry (matches the carafe path in the markup)
-  const FILL_BOTTOM_Y = 244;
-  const MAX_FILL_HEIGHT = 96; // rises from y=244 up to y=148
+  const FILL_BOTTOM_Y = 206;
+  const MAX_FILL_HEIGHT = 88; // rises from the carafe base up into its widest body
 
   const markers = trackEl ? Array.from(trackEl.querySelectorAll('.brew-timer__marker')) : [];
 
@@ -142,12 +142,12 @@
       marker.classList.toggle('is-active', isActive);
     });
 
-    // Coffee fill level in the carafe
+    // Coffee fill level in the carafe — slowly rises as the brew progresses
     const fillHeight = MAX_FILL_HEIGHT * progressRatio;
     liquidEl.setAttribute('y', String(FILL_BOTTOM_Y - fillHeight));
     liquidEl.setAttribute('height', String(fillHeight));
 
-    // Drip stream visible only while actively running
+    // Drip stream + droplet visible only while actively running
     dripEl.classList.toggle('is-dripping', isRunning && !done);
 
     // Buttons
